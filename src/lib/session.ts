@@ -58,3 +58,10 @@ export async function requireRole(role: Role): Promise<CurrentUser> {
   if (user.role !== role) redirect("/unauthorized");
   return user;
 }
+
+/** Approved sellers only. Pending/rejected sellers go to their status page. */
+export async function requireApprovedSeller(): Promise<CurrentUser> {
+  const user = await requireRole("seller");
+  if (user.sellerStatus !== "approved") redirect("/dashboard/seller");
+  return user;
+}
