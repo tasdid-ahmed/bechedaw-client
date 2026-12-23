@@ -3,6 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { ObjectId } from "mongodb";
 import { db } from "./mongodb";
 import { PASSWORD_MESSAGE, PASSWORD_REGEX, PROTECTED_USER_FIELDS, SIGNUP_ROLES } from "./constants";
 
@@ -28,7 +29,7 @@ export const auth = betterAuth({
       }
     : {}),
   user: {
-    modelName: "users", // spec collection name; verify in Atlas after the first sign-up
+    modelName: "users", // spec collection name
     additionalFields: {
       // The only client-writable extra field, and only at sign-up (validated in the hooks below).
       role: { type: "string", required: false, input: true },
@@ -54,6 +55,21 @@ export const auth = betterAuth({
               ...(role === "seller" ? { sellerStatus: "pending" } : {}),
             },
           };
+        },
+      },
+    },
+    session: {
+      create: {
+        // Banned accounts cannot start a session, so they cannot log in.
+        before: async (session) => {
+          const userId = (session as { userId?: unknown }).userId;
+          if (typeof userId !== "string" || !ObjectId.isValid(userId)) return;
+          const account = await db
+            .collection("users")
+            .findOne({ _id: new ObjectId(userId) }, { projection: { isBanned: 1 } });
+          if (account?.isBanned === true) {
+            throw new APIError("FORBIDDEN", { message: "Your account has been banned. Please contact support." });
+          }
         },
       },
     },
