@@ -1,6 +1,6 @@
 import { OverviewPlaceholder } from "@/components/dashboard/overview-placeholder";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { SellerStatusCard } from "@/components/dashboard/seller-status-card";
+import { SellerApplicationPanel } from "@/components/seller/seller-application-panel";
 import { requireRole } from "@/lib/session";
 
 export const metadata = { title: "Seller dashboard" };
@@ -11,8 +11,8 @@ export default async function SellerOverviewPage() {
   if (user.sellerStatus !== "approved") {
     return (
       <>
-        <PageHeader title="Seller account" description="Your application status." />
-        <SellerStatusCard status={user.sellerStatus} />
+        <PageHeader title="Seller account" description="Your seller application status." />
+        <SellerApplicationPanel role="seller" />
       </>
     );
   }
