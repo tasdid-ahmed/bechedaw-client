@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Eye, EyeOff, LoaderCircle, ShoppingBag, Store } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { authClient, signUp } from "@/lib/auth-client";
 import { PASSWORD_MESSAGE, PASSWORD_REGEX } from "@/lib/constants";
 import { uploadImage, validateImageFile } from "@/lib/upload";
@@ -15,14 +16,27 @@ import { UserAvatar } from "@/components/layout/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-const schema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(60, "Name is too long"),
-  email: z.email("Enter a valid email address"),
-  password: z.string().regex(PASSWORD_REGEX, PASSWORD_MESSAGE),
-  role: z.enum(["user", "seller"]),
-});
+const schema = z
+  .object({
+    name: z.string().trim().min(2, "Name must be at least 2 characters").max(60, "Name is too long"),
+    email: z.email("Enter a valid email address"),
+    password: z.string().regex(PASSWORD_REGEX, PASSWORD_MESSAGE),
+    role: z.enum(["user", "seller"]),
+    businessName: z.string().trim().max(80, "Business name is too long").optional(),
+    businessDescription: z.string().trim().max(500, "Description must be 500 characters or fewer").optional(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.role !== "seller") return;
+    if (!values.businessName || values.businessName.length < 2) {
+      ctx.addIssue({ code: "custom", path: ["businessName"], message: "Business name must be at least 2 characters" });
+    }
+    if (!values.businessDescription || values.businessDescription.length < 10) {
+      ctx.addIssue({ code: "custom", path: ["businessDescription"], message: "Description must be at least 10 characters" });
+    }
+  });
 type FormValues = z.infer<typeof schema>;
 
 const roleOptions = [
@@ -37,6 +51,8 @@ export function RegisterForm() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docError, setDocError] = useState<string | null>(null);
 
   const {
     register,
@@ -46,12 +62,19 @@ export function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", email: "", password: "", role: searchParams.get("role") === "seller" ? "seller" : "user" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      role: searchParams.get("role") === "seller" ? "seller" : "user",
+      businessName: "",
+      businessDescription: "",
+    },
   });
   const role = watch("role");
   const name = watch("name");
 
-  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleAvatar(event: React.ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
     if (!selected) return;
     const problem = validateImageFile(selected);
@@ -66,7 +89,25 @@ export function RegisterForm() {
     setPreview(URL.createObjectURL(selected));
   }
 
+  function handleDocument(event: React.ChangeEvent<HTMLInputElement>) {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    const problem = validateImageFile(selected);
+    if (problem) {
+      setDocError(problem);
+      setDocFile(null);
+      return;
+    }
+    setDocError(null);
+    setDocFile(selected);
+  }
+
   async function onSubmit(values: FormValues) {
+    if (values.role === "seller" && !docFile) {
+      setDocError("Please upload your NID or a business document");
+      return;
+    }
+
     const { error } = await signUp.email({
       name: values.name.trim(),
       email: values.email.trim(),
@@ -78,7 +119,7 @@ export function RegisterForm() {
       return;
     }
 
-    // The user is signed in now, so the optional profile image can be uploaded and attached.
+    // The user is signed in now, so uploads and the seller application can use the API.
     if (file) {
       try {
         const url = await uploadImage(file);
@@ -88,9 +129,25 @@ export function RegisterForm() {
       }
     }
 
+    if (values.role === "seller" && docFile) {
+      try {
+        const nidOrDocument = await uploadImage(docFile);
+        await apiFetch("/seller-applications", {
+          method: "POST",
+          body: JSON.stringify({
+            businessName: values.businessName,
+            businessDescription: values.businessDescription,
+            nidOrDocument,
+          }),
+        });
+      } catch {
+        toast.warning("Account created, but your seller application could not be submitted. Complete it from your dashboard.");
+      }
+    }
+
     toast.success(
       values.role === "seller"
-        ? "Account created. Your seller account is pending admin approval."
+        ? "Account created. Your seller application is pending admin approval."
         : "Welcome to Bechedaw.com!",
     );
     router.push(values.role === "seller" ? "/dashboard/seller" : "/dashboard/user");
@@ -162,10 +219,42 @@ export function RegisterForm() {
           <Label htmlFor="image">Profile image (optional)</Label>
           <div className="flex items-center gap-4">
             <UserAvatar name={name || "User"} image={preview} className="size-14" />
-            <Input id="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} />
+            <Input id="image" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatar} />
           </div>
           {fileError ? <p className="text-sm text-destructive">{fileError}</p> : null}
         </div>
+
+        {role === "seller" ? (
+          <div className="space-y-5 rounded-xl border bg-card p-4">
+            <div>
+              <p className="font-semibold">Seller details</p>
+              <p className="text-xs text-muted-foreground">An admin reviews these before you can create listings.</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="businessName">Business name</Label>
+              <Input id="businessName" placeholder="e.g. Rahim's Second-Hand Store" {...register("businessName")} />
+              {errors.businessName ? <p className="text-sm text-destructive">{errors.businessName.message}</p> : null}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="businessDescription">Business description</Label>
+              <Textarea
+                id="businessDescription"
+                rows={3}
+                placeholder="What do you plan to sell, and where are you based?"
+                {...register("businessDescription")}
+              />
+              {errors.businessDescription ? (
+                <p className="text-sm text-destructive">{errors.businessDescription.message}</p>
+              ) : null}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="document">NID or business document</Label>
+              <Input id="document" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleDocument} />
+              {docFile ? <p className="text-xs text-muted-foreground">Selected: {docFile.name}</p> : null}
+              {docError ? <p className="text-sm text-destructive">{docError}</p> : null}
+            </div>
+          </div>
+        ) : null}
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? <LoaderCircle className="size-4 animate-spin" /> : null}
