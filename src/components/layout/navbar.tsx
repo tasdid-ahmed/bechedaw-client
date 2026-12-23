@@ -6,6 +6,7 @@ import { SearchBar } from "@/components/layout/search-bar";
 import { UserMenu } from "@/components/layout/user-menu";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/layout/notification-bell";
 
 export async function Navbar() {
   const user = await getCurrentUser();
@@ -18,15 +19,18 @@ export async function Navbar() {
         <SearchBar className="ml-auto hidden w-full max-w-xs md:block" />
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           {user ? (
-            <UserMenu
-              user={{
-                name: user.name,
-                email: user.email,
-                image: user.image,
-                role: user.role,
-                sellerStatus: user.sellerStatus,
-              }}
-            />
+            <>
+              <NotificationBell />
+              <UserMenu
+                user={{
+                  name: user.name,
+                  email: user.email,
+                  image: user.image,
+                  role: user.role,
+                  sellerStatus: user.sellerStatus,
+                }}
+              />
+            </>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
               <Button asChild variant="ghost">

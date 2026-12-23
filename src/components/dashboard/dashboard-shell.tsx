@@ -12,6 +12,7 @@ import { Logo } from "@/components/brand/logo";
 import { UserAvatar } from "@/components/layout/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 type ShellUser = { name: string; email: string; image: string | null; role: Role; sellerStatus: SellerStatus | null };
@@ -99,6 +100,7 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
+      
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="size-5" />
           </Button>
@@ -106,6 +108,7 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
             <Link href="/">View site</Link>
           </Button>
           <div className="ml-auto flex items-center gap-3">
+             <NotificationBell />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold leading-tight">{user.name}</p>
               <p className="text-xs text-muted-foreground">{user.email}</p>
