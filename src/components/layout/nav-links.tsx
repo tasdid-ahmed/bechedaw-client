@@ -16,7 +16,7 @@ export function NavLinks() {
             key={item.href}
             href={item.href}
             className={cn(
-              "rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:bg-secondary",
+              "whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:bg-secondary",
               active ? "bg-secondary text-foreground" : "text-muted-foreground",
             )}
           >
