@@ -41,7 +41,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
       <div className="mt-8 grid items-start gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
         <section>
           <h2 className="mb-4 text-xl font-semibold">Where should we send it?</h2>
-          <CheckoutForm listingId={listing.id} price={listing.price} name={user.name} />
+          <CheckoutForm listingId={listing.id} price={listing.price} contact={{ name: user.name, phone: user.phone, address: user.address }} />
         </section>
 
         <aside className="order-first rounded-xl border bg-card p-5 md:order-last" aria-label="Your order">

@@ -8,6 +8,7 @@ import { LoaderCircle, LockKeyhole } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
 import { goToPayment } from "@/lib/orders";
+import { mobileNumber } from "@/lib/validation";
 import type { ApiOne, Order } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,22 +18,29 @@ import { Textarea } from "@/components/ui/textarea";
 // Same rules as the server.
 const schema = z.object({
   fullName: z.string().trim().min(2, "Enter the receiver's name").max(60, "Use 60 characters or fewer"),
-  phone: z
-    .string()
-    .transform((value) => value.replace(/[\s-]/g, ""))
-    .pipe(z.string().regex(/^(\+?88)?01[3-9]\d{8}$/, "Enter a valid mobile number, for example 01712345678")),
+  phone: mobileNumber,
   address: z.string().trim().min(5, "Enter the full address").max(200, "Use 200 characters or fewer"),
   city: z.string().trim().min(2, "Enter the city or district").max(60, "Use 60 characters or fewer"),
 });
 type FormValues = z.infer<typeof schema>;
 
-export function CheckoutForm({ listingId, price, name }: { listingId: string; price: number; name: string }) {
+type Props = {
+  listingId: string;
+  price: number;
+  /** From the buyer's profile, to save typing. They can still change everything. */
+  contact: { name: string; phone: string | null; address: string | null };
+};
+
+export function CheckoutForm({ listingId, price, contact }: Props) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { fullName: name, phone: "", address: "", city: "" } });
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { fullName: contact.name, phone: contact.phone ?? "", address: contact.address ?? "", city: "" },
+  });
 
   async function onSubmit(shippingAddress: FormValues) {
     setProblem(null);

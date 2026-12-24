@@ -12,6 +12,8 @@ export type CurrentUser = {
   role: Role;
   sellerStatus: SellerStatus | null;
   isBanned: boolean;
+  phone: string | null;
+  address: string | null;
 };
 
 async function readSession() {
@@ -28,6 +30,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role?: string | null;
     sellerStatus?: string | null;
     isBanned?: boolean | null;
+    phone?: string | null;
+    address?: string | null;
   };
   const role = ROLES.find((r) => r === user.role) ?? "user";
 
@@ -39,6 +43,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role,
     sellerStatus: role === "seller" ? (SELLER_STATUSES.find((s) => s === user.sellerStatus) ?? null) : null,
     isBanned: user.isBanned === true,
+    phone: user.phone ?? null,
+    address: user.address ?? null,
   };
 });
 
