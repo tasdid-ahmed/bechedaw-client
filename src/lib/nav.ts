@@ -31,6 +31,7 @@ export const dashboardNav: Record<Role, NavItem[]> = {
   user: [
     { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
     { label: "My Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
+    { label: "Payments", href: "/dashboard/user/payments", icon: CreditCard },
     { label: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
     { label: "My Reviews", href: "/dashboard/user/reviews", icon: Star },
     { label: "Become a Seller", href: "/dashboard/user/become-seller", icon: Store },
@@ -42,6 +43,7 @@ export const dashboardNav: Record<Role, NavItem[]> = {
     { label: "Create Listing", href: "/dashboard/seller/listings/create", icon: PackagePlus, approvedOnly: true },
     { label: "My Sales", href: "/dashboard/seller/sales", icon: Receipt, approvedOnly: true },
     { label: "My Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
+    { label: "Payments", href: "/dashboard/seller/payments", icon: CreditCard },
     { label: "Wishlist", href: "/dashboard/seller/wishlist", icon: Heart },
     { label: "Profile", href: "/dashboard/seller/profile", icon: CircleUser },
   ],
