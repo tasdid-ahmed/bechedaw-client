@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Sample document for the demo account">
+  <rect width="640" height="400" rx="24" fill="#e3efe6"/>
+  <rect x="24" y="24" width="592" height="352" rx="14" fill="#ffffff"/>
+  <rect x="56" y="112" width="150" height="180" rx="10" fill="#e3efe6"/>
+  <circle cx="131" cy="180" r="32" fill="#5f8f6e"/>
+  <path d="M75 282c6-36 28-54 56-54s50 18 56 54z" fill="#5f8f6e"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#1b2a41">
+    <text x="56" y="80" font-size="26" font-weight="700">Sample trade licence</text>
+    <text x="236" y="146" font-size="20">Business: Pending Seller Shop</text>
+    <text x="236" y="186" font-size="20">Owner: Pending Seller</text>
+    <text x="236" y="226" font-size="20">City: Dhaka</text>
+    <text x="56" y="342" font-size="20" fill="#a33a29">Demo data. This is not a real document.</text>
+  </g>
+</svg>
