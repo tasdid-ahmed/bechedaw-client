@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -58,7 +58,7 @@ export function RegisterForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -71,8 +71,7 @@ export function RegisterForm() {
       businessDescription: "",
     },
   });
-  const role = watch("role");
-  const name = watch("name");
+  const [role, name] = useWatch({ control, name: ["role", "name"] });
 
   function handleAvatar(event: React.ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
