@@ -59,6 +59,14 @@ export async function requireRole(role: Role): Promise<CurrentUser> {
   return user;
 }
 
+/** Buyer pages. A seller (e.g. a buyer who was just approved) goes to the seller dashboard, not to Unauthorized. */
+export async function requireBuyer(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (user.role === "seller") redirect("/dashboard/seller");
+  if (user.role !== "user") redirect("/unauthorized");
+  return user;
+}
+
 /** Approved sellers only. Pending/rejected sellers go to their status page. */
 export async function requireApprovedSeller(): Promise<CurrentUser> {
   const user = await requireRole("seller");
