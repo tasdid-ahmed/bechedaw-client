@@ -13,7 +13,7 @@ export default function HomePage() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link href="/register?role=seller">Start Selling</Link>
+            <Link href="/become-seller">Start Selling</Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
             <Link href="/listings">Explore Listings</Link>

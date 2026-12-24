@@ -8,7 +8,7 @@ const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Browse Listings", href: "/listings" },
   { label: "Categories", href: "/categories" },
-  { label: "Start Selling", href: "/register?role=seller" },
+  { label: "Start Selling", href: "/become-seller" },
 ];
 const company = [
   { label: "About Us", href: "/about" },
