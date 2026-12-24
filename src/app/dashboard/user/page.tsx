@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Store } from "lucide-react";
-import { OverviewPlaceholder } from "@/components/dashboard/overview-placeholder";
+import { BuyerStats } from "@/components/dashboard/buyer-stats";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { requireBuyer } from "@/lib/session";
@@ -12,7 +12,7 @@ export default async function UserOverviewPage() {
   return (
     <>
       <PageHeader title={`Welcome, ${user.name.split(" ")[0]}`} description="Your orders, wishlist and reviews at a glance." />
-      <OverviewPlaceholder items={["Total orders", "Total spent", "Wishlist", "Reviews"]} />
+      <BuyerStats />
 
       <div className="mt-6 flex flex-col gap-4 rounded-xl bg-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
