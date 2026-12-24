@@ -1,5 +1,5 @@
 import { cache } from "react";
-import type { ApiList, ApiOne, Category, ListingCardData, ListingDetails } from "@/types";
+import type { ApiList, ApiOne, Category, ListingCardData, ListingDetails, PublicReview, SellerReviewList } from "@/types";
 import { filtersToQuery, type ListingFilters } from "./listing-filters";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -40,3 +40,7 @@ export const getListing = cache(
 export async function getListingForCheckout(id: string) {
   return (await publicGet<ApiOne<ListingDetails>>(`/listings/${encodeURIComponent(id)}?count=false`))?.data ?? null;
 }
+
+export const getSellerReviews = (sellerId: string) => publicGet<SellerReviewList>(`/sellers/${encodeURIComponent(sellerId)}/reviews`);
+
+export const getTestimonials = async () => (await publicGet<ApiOne<PublicReview[]>>("/reviews/testimonials"))?.data ?? [];

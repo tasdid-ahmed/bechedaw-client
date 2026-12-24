@@ -5,8 +5,11 @@ import { apiFetch } from "@/lib/api";
 
 type Result<T> = { key: string; data: T | null; error: string | null };
 
-/** GET helper for client components. Keeps the previous data visible while a new request loads. */
-export function useApiQuery<T>(path: string | null) {
+/**
+ * GET helper for client components. Keeps the previous data visible while a new request loads.
+ * Pass `auth: false` for public data, so it also loads for visitors who are not logged in.
+ */
+export function useApiQuery<T>(path: string | null, { auth = true }: { auth?: boolean } = {}) {
   const [token, setToken] = useState(0);
   const [result, setResult] = useState<Result<T> | null>(null);
   const key = path ? `${path}#${token}` : "";
@@ -14,7 +17,7 @@ export function useApiQuery<T>(path: string | null) {
   useEffect(() => {
     if (!path) return;
     let cancelled = false;
-    apiFetch<T>(path)
+    apiFetch<T>(path, { auth })
       .then((data) => {
         if (!cancelled) setResult({ key, data, error: null });
       })
@@ -24,7 +27,7 @@ export function useApiQuery<T>(path: string | null) {
     return () => {
       cancelled = true;
     };
-  }, [path, key]);
+  }, [path, key, auth]);
 
   const reload = useCallback(() => setToken((value) => value + 1), []);
   const loading = Boolean(path) && result?.key !== key;

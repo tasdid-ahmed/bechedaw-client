@@ -5,11 +5,12 @@ import { VerifiedStamp } from "@/components/brand/verified-stamp";
 import { CategoryCard } from "@/components/categories/category-card";
 import { HangingItems } from "@/components/home/hanging-items";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { Testimonials } from "@/components/home/testimonials";
 import { ListingGrid, ListingGridSkeleton } from "@/components/listings/listing-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCategories, getFeaturedListings } from "@/lib/public-api";
+import { getCategories, getFeaturedListings, getTestimonials } from "@/lib/public-api";
 
 const benefits = [
   { icon: UserCheck, title: "Verified Sellers", text: "Every seller sends an ID document. Our team approves them before they can list anything." },
@@ -67,6 +68,18 @@ function SectionHeading({ title, text, href, linkText }: { title: string; text: 
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/** Shown only once there are good reviews to show. */
+async function BuyerTestimonials() {
+  const reviews = await getTestimonials().catch(() => []);
+  if (reviews.length === 0) return null;
+  return (
+    <section className={`${wrap} pt-16 md:pt-20`}>
+      <SectionHeading title="What buyers say" text="From people who bought here and received their item." />
+      <Testimonials reviews={reviews} />
+    </section>
   );
 }
 
@@ -168,6 +181,10 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+
+      <Suspense>
+        <BuyerTestimonials />
+      </Suspense>
 
       <section className={`${wrap} py-16 md:py-20`}>
         <div className="flex flex-wrap items-center justify-between gap-8 rounded-3xl bg-primary px-6 py-12 text-primary-foreground md:px-12">
