@@ -30,8 +30,8 @@ const schema = z.object({
   price: z
     .number({ error: "Enter the price in numbers" })
     .int("Price must be a whole number")
-    .positive("Price must be more than 0")
-    .max(100_000_000, "Price is too high"),
+    .min(100, "The lowest price is BDT 100")
+    .max(999_999, "The highest price is BDT 999,999"),
   location: z.string().trim().min(2, "Location is required").max(80, "Location must be 80 characters or fewer"),
   images: z.array(z.string()).min(1, "Add at least one image").max(MAX_LISTING_IMAGES),
 });
