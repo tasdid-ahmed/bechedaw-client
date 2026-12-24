@@ -4,7 +4,9 @@ A community marketplace for buying and selling pre-owned goods in Bangladesh. Se
 
 This is the website. It also hosts the login system (Better Auth). The REST API lives in [bechedaw-server](https://github.com/tasdid-ahmed/bechedaw-server).
 
-**Live site:** not deployed yet
+**Live site:** https://bechedaw-tasdid.vercel.app
+
+**Live API:** https://bechedaw-api-tasdid.vercel.app
 
 ## Features
 
