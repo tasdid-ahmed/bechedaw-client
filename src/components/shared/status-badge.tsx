@@ -15,6 +15,7 @@ const styles: Record<string, string> = {
   banned: bad,
   cancelled: bad,
   failed: bad,
+  removed: bad,
   refunded: "bg-slate-200 text-slate-700",
   inactive: "bg-slate-200 text-slate-700",
   sold: "bg-slate-200 text-slate-700",

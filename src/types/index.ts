@@ -77,6 +77,20 @@ export type ManagedListing = {
   seller?: { id: string; name: string; email: string; businessName?: string | null; isBanned?: boolean };
 };
 
+/** The signed-in user's own details, from `GET /profile`. */
+export type Profile = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  sellerStatus: SellerStatus | null;
+  image: string | null;
+  phone: string | null;
+  address: string | null;
+  businessName: string | null;
+  businessDescription: string | null;
+};
+
 /** What a listing card shows to everyone. */
 export type ListingCardData = {
   id: string;
@@ -86,6 +100,8 @@ export type ListingCardData = {
   price: number;
   condition: ListingCondition;
   location: string;
+  /** `sold` only appears in a wishlist: the marketplace lists what is still for sale. */
+  status: Extract<ListingStatus, "approved" | "sold">;
   isFeatured: boolean;
   isReserved: boolean;
   views: number;
@@ -107,12 +123,18 @@ export type ListingDetails = {
   views: number;
   createdAt: string;
   category: { id: string; name: string; slug: string } | null;
-  seller: { id: string; name: string; image: string | null; memberSince: string | null } | null;
+  seller: {
+    id: string;
+    name: string;
+    image: string | null;
+    memberSince: string | null;
+    rating?: { average: number | null; count: number };
+  } | null;
 };
 
 export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refunded";
 export type OrderViewer = "buyer" | "seller" | "admin";
-export type OrderAction = "pay" | "cancel" | "ship" | "deliver" | "requestRefund" | "approveRefund" | "rejectRefund";
+export type OrderAction = "pay" | "cancel" | "ship" | "deliver" | "review" | "requestRefund" | "approveRefund" | "rejectRefund";
 
 /** `actions` is decided by the server: what this viewer may do with the order right now. */
 export type Order = {
@@ -135,6 +157,8 @@ export type Order = {
   createdAt: string;
   buyer: { id: string; name: string; email?: string };
   seller: { id: string; name: string; email?: string };
+  /** The buyer's review. When an admin removed it, only the buyer and admins still get it. */
+  review: { rating: number; comment: string; createdAt: string; isRemoved: boolean } | null;
   viewer: OrderViewer;
   actions: OrderAction[];
 };
@@ -162,3 +186,17 @@ export type PaymentRow = {
   listingTitle?: string;
   buyer?: { id: string; name: string; email: string };
 };
+
+type ReviewBase = {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  item?: { title: string; image: string };
+};
+export type PublicReview = ReviewBase & { reviewer: { name: string; image: string | null } };
+export type MyReview = ReviewBase & { orderId: string; isRemoved: boolean; seller: { id: string; name: string } };
+export type AdminReview = MyReview & { reviewer: { name: string; image: string | null; email?: string } };
+
+/** `average` is null while the seller has no reviews. */
+export type SellerReviewList = ApiList<PublicReview> & { meta: { average: number | null } };

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
-import { formatBDT, formatDateTime, formatTime } from "@/lib/format";
+import { formatBDT, formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { orderNumber } from "@/lib/orders";
 import { useApiQuery } from "@/hooks/use-api-query";
 import type { Role } from "@/lib/constants";
@@ -10,6 +10,7 @@ import type { ApiOne, Order, OrderDetails as OrderDetailsData } from "@/types";
 import { ListingThumb } from "@/components/listings/listing-thumb";
 import { OrderActions } from "@/components/orders/order-actions";
 import { OrderProgress } from "@/components/orders/order-progress";
+import { ReviewStars } from "@/components/reviews/review-stars";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -121,6 +122,18 @@ export function OrderDetails({ id, role }: { id: string; role: Role }) {
           <Section title="Progress">
             <OrderProgress order={order} />
           </Section>
+
+          {order.review ? (
+            <Section title={order.viewer === "buyer" ? "Your review" : "Buyer's review"}>
+              <p className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <ReviewStars rating={order.review.rating} /> {formatDate(order.review.createdAt)}
+              </p>
+              <p className="mt-2 break-words whitespace-pre-line">{order.review.comment}</p>
+              {order.review.isRemoved ? (
+                <p className="mt-2 text-sm text-muted-foreground">An admin removed this review from the marketplace.</p>
+              ) : null}
+            </Section>
+          ) : null}
 
           <div className="grid gap-5 md:grid-cols-2">
             <Section title="Item">

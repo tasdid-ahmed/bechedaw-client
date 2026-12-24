@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, LoaderCircle, PackageCheck, Truck, Undo2, X, type LucideIcon } from "lucide-react";
+import { CreditCard, LoaderCircle, PackageCheck, Star, Truck, Undo2, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
 import { goToPayment } from "@/lib/orders";
 import type { Order, OrderAction } from "@/types";
+import { ReviewDialog } from "@/components/reviews/review-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
-type ConfirmedAction = Exclude<OrderAction, "pay">;
+type ConfirmedAction = Exclude<OrderAction, "pay" | "review">;
 type Copy = {
   label: string;
   icon: LucideIcon;
@@ -100,16 +101,18 @@ function copyFor(order: Order, action: ConfirmedAction): Copy {
   }
 }
 
-const PRIMARY: OrderAction[] = ["pay", "ship", "deliver", "approveRefund"];
+const NEXT_STEP: OrderAction[] = ["pay", "ship", "deliver", "review"];
+const PRIMARY: OrderAction[] = [...NEXT_STEP, "approveRefund"];
 
 /** Buttons for everything the server allows on this order. In tables, `compact` keeps only the next step. */
 export function OrderActions({ order, onChanged, compact }: { order: Order; onChanged: () => void; compact?: boolean }) {
   const [action, setAction] = useState<ConfirmedAction | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const visible = compact ? order.actions.filter((name) => ["pay", "ship", "deliver"].includes(name)) : order.actions;
+  const visible = compact ? order.actions.filter((name) => NEXT_STEP.includes(name)) : order.actions;
   const copy = action ? copyFor(order, action) : null;
 
   async function pay() {
@@ -165,6 +168,13 @@ export function OrderActions({ order, onChanged, compact }: { order: Order; onCh
             </Button>
           );
         }
+        if (name === "review") {
+          return (
+            <Button key={name} size="sm" onClick={() => setReviewing(true)}>
+              <Star className="size-4" /> Leave a review
+            </Button>
+          );
+        }
         const { label, icon: Icon } = copyFor(order, name);
         return (
           <Button key={name} size="sm" variant={PRIMARY.includes(name) ? "default" : "outline"} onClick={() => open(name)} disabled={busy}>
@@ -202,6 +212,17 @@ export function OrderActions({ order, onChanged, compact }: { order: Order; onCh
           </div>
         ) : null}
       </ConfirmDialog>
+
+      {reviewing ? (
+        <ReviewDialog
+          order={order}
+          onClose={() => setReviewing(false)}
+          onDone={() => {
+            setReviewing(false);
+            onChanged();
+          }}
+        />
+      ) : null}
     </>
   );
 }
