@@ -23,3 +23,17 @@ export const PROTECTED_USER_FIELDS = [
 ] as const;
 
 export const dashboardPathFor = (role: Role) => `/dashboard/${role}`;
+export const LISTING_STATUSES = ["pending", "approved", "rejected", "sold"] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+
+export const LISTING_CONDITIONS = ["new", "like-new", "used", "refurbished"] as const;
+export type ListingCondition = (typeof LISTING_CONDITIONS)[number];
+
+export const CONDITION_LABELS: Record<ListingCondition, string> = {
+  new: "New",
+  "like-new": "Like new",
+  used: "Used",
+  refurbished: "Refurbished",
+};
+
+export const MAX_LISTING_IMAGES = 5;

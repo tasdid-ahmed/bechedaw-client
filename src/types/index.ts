@@ -1,4 +1,4 @@
-import type { Role, SellerStatus } from "@/lib/constants";
+import type { ListingCondition, ListingStatus, Role, SellerStatus } from "@/lib/constants";
 
 export type ApiOne<T> = { success: boolean; data: T; message?: string };
 export type ApiList<T> = {
@@ -53,4 +53,23 @@ export type ManagedUser = {
   businessName?: string | null;
   businessDescription?: string | null;
   createdAt: string;
+};
+
+/** A listing as its seller or an admin sees it. `seller` is only sent to admins. */
+export type ManagedListing = {
+  id: string;
+  title: string;
+  description: string;
+  images: string[];
+  price: number;
+  categoryId: string;
+  category?: { id: string; name: string; slug: string };
+  condition: ListingCondition;
+  location: string;
+  status: ListingStatus;
+  isFeatured: boolean;
+  views: number;
+  rejectionReason: string | null;
+  createdAt: string;
+  seller?: { id: string; name: string; email: string; businessName?: string | null; isBanned?: boolean };
 };
