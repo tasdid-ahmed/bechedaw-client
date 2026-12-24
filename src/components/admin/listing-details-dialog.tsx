@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ListingImage } from "@/components/listings/listing-image";
 import { CONDITION_LABELS } from "@/lib/constants";
 import { formatBDT, formatDate } from "@/lib/format";
 import type { ManagedListing } from "@/types";
@@ -43,7 +43,7 @@ export function ListingDetailsDialog({
           {listing.images.map((url, index) => (
             <li key={`${url}-${index}`} className="relative aspect-square overflow-hidden rounded-xl border bg-muted">
               <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open image ${index + 1} in full size`}>
-                <Image src={url} alt={`${listing.title}, image ${index + 1}`} fill sizes="(min-width: 640px) 210px, 45vw" className="object-cover" />
+                <ListingImage src={url} alt={`${listing.title}, image ${index + 1}`} fill sizes="(min-width: 640px) 210px, 45vw" className="object-cover" />
               </a>
             </li>
           ))}

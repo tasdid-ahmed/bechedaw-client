@@ -73,3 +73,34 @@ export type ManagedListing = {
   createdAt: string;
   seller?: { id: string; name: string; email: string; businessName?: string | null; isBanned?: boolean };
 };
+
+/** What a listing card shows to everyone. */
+export type ListingCardData = {
+  id: string;
+  title: string;
+  shortDescription: string;
+  image: string;
+  price: number;
+  condition: ListingCondition;
+  location: string;
+  isFeatured: boolean;
+  views: number;
+  createdAt: string;
+  category?: { id: string; name: string; slug: string };
+};
+
+export type ListingDetails = {
+  id: string;
+  title: string;
+  description: string;
+  images: string[];
+  price: number;
+  condition: ListingCondition;
+  location: string;
+  status: Extract<ListingStatus, "approved" | "sold">;
+  isFeatured: boolean;
+  views: number;
+  createdAt: string;
+  category: { id: string; name: string; slug: string } | null;
+  seller: { id: string; name: string; image: string | null; memberSince: string | null } | null;
+};

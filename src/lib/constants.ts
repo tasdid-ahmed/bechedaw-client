@@ -37,3 +37,10 @@ export const CONDITION_LABELS: Record<ListingCondition, string> = {
 };
 
 export const MAX_LISTING_IMAGES = 5;
+
+export const CONDITION_HINTS: Record<ListingCondition, string> = {
+  new: "Never used.",
+  "like-new": "Barely used, with no visible marks.",
+  used: "Works well and shows normal signs of use.",
+  refurbished: "Repaired or restored to full working order.",
+};
