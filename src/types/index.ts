@@ -53,6 +53,8 @@ export type ManagedUser = {
   businessName?: string | null;
   businessDescription?: string | null;
   createdAt: string;
+  /** Only in the details of one user. */
+  recentOrders?: (Pick<Order, "id" | "listingSnapshot" | "amount" | "status" | "createdAt"> & { as: "buyer" | "seller" })[];
 };
 
 /** A listing as its seller or an admin sees it. `seller` is only sent to admins. */
@@ -70,6 +72,7 @@ export type ManagedListing = {
   isFeatured: boolean;
   views: number;
   rejectionReason: string | null;
+  isReserved: boolean;
   createdAt: string;
   seller?: { id: string; name: string; email: string; businessName?: string | null; isBanned?: boolean };
 };
@@ -84,6 +87,7 @@ export type ListingCardData = {
   condition: ListingCondition;
   location: string;
   isFeatured: boolean;
+  isReserved: boolean;
   views: number;
   createdAt: string;
   category?: { id: string; name: string; slug: string };
@@ -99,8 +103,62 @@ export type ListingDetails = {
   location: string;
   status: Extract<ListingStatus, "approved" | "sold">;
   isFeatured: boolean;
+  isReserved: boolean;
   views: number;
   createdAt: string;
   category: { id: string; name: string; slug: string } | null;
   seller: { id: string; name: string; image: string | null; memberSince: string | null } | null;
+};
+
+export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refunded";
+export type OrderViewer = "buyer" | "seller" | "admin";
+export type OrderAction = "pay" | "cancel" | "ship" | "deliver" | "requestRefund" | "approveRefund" | "rejectRefund";
+
+/** `actions` is decided by the server: what this viewer may do with the order right now. */
+export type Order = {
+  id: string;
+  listingId: string;
+  listingSnapshot: { title: string; image: string; price: number };
+  amount: number;
+  status: OrderStatus;
+  paymentStatus: "unpaid" | "paid" | "failed" | "refunded";
+  shippingAddress: { fullName: string; phone: string; address: string; city: string };
+  timeline: { status: OrderStatus; at: string; by: OrderViewer | "system" }[];
+  refundRequest: {
+    status: "pending" | "approved" | "rejected";
+    reason: string;
+    requestedAt: string;
+    rejectionReason?: string;
+  } | null;
+  cancelReason: "buyer" | "expired" | null;
+  reservedUntil: string | null;
+  createdAt: string;
+  buyer: { id: string; name: string; email?: string };
+  seller: { id: string; name: string; email?: string };
+  viewer: OrderViewer;
+  actions: OrderAction[];
+};
+
+export type OrderDetails = Order & {
+  payment: {
+    transactionId: string;
+    amount: number;
+    method: string;
+    status: "paid" | "refunded";
+    paidAt?: string;
+    refundedAt?: string;
+  } | null;
+};
+
+export type PaymentRow = {
+  id: string;
+  orderId: string;
+  transactionId: string;
+  amount: number;
+  method: string;
+  status: "pending" | "paid" | "failed" | "refunded";
+  createdAt: string;
+  paidAt?: string;
+  listingTitle?: string;
+  buyer?: { id: string; name: string; email: string };
 };

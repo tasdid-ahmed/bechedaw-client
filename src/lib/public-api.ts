@@ -35,3 +35,8 @@ export async function searchListings(filters: ListingFilters) {
 export const getListing = cache(
   async (id: string) => (await publicGet<ApiOne<ListingDetails>>(`/listings/${encodeURIComponent(id)}`))?.data ?? null,
 );
+
+/** The same listing, without counting a view: opening the checkout is not another visit. */
+export async function getListingForCheckout(id: string) {
+  return (await publicGet<ApiOne<ListingDetails>>(`/listings/${encodeURIComponent(id)}?count=false`))?.data ?? null;
+}
