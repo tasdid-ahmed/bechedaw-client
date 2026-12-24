@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Package, Search, Store } from "lucide-react";
+import { Package, Receipt, Search, Store } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -113,7 +113,7 @@ export function SellerAccountsTab() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>{seller.businessName || <span className="text-muted-foreground">Not provided</span>}</TableCell>
+                  <TableCell className="min-w-36 max-w-48 whitespace-normal">{seller.businessName || <span className="text-muted-foreground">Not provided</span>}</TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1.5">
                       <StatusBadge status={seller.sellerStatus ?? "pending"} />
@@ -126,6 +126,11 @@ export function SellerAccountsTab() {
                       <Button asChild size="sm" variant="ghost">
                         <Link href={`/dashboard/admin/listings?seller=${seller.id}`}>
                           <Package className="size-4" /> Listings
+                        </Link>
+                      </Button>
+                      <Button asChild size="sm" variant="ghost">
+                        <Link href={`/dashboard/admin/orders?seller=${seller.id}`}>
+                          <Receipt className="size-4" /> Sales
                         </Link>
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => setTarget(seller)}>

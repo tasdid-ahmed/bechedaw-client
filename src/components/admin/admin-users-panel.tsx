@@ -96,7 +96,14 @@ function DetailsDialog({ userId, onClose }: { userId: string; onClose: () => voi
               ))}
             </dl>
             <div>
-              <p className="mb-2 text-sm font-semibold">Latest orders</p>
+              <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                <p className="font-semibold">Latest orders</p>
+                {user.recentOrders?.length ? (
+                  <Link href={`/dashboard/admin/orders?buyer=${user.id}`} className="underline underline-offset-4 hover:text-ring">
+                    See all purchases
+                  </Link>
+                ) : null}
+              </div>
               {user.recentOrders?.length ? (
                 <ul className="divide-y rounded-lg border text-sm">
                   {user.recentOrders.map((order) => (
