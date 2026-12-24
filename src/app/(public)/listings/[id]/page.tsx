@@ -8,11 +8,14 @@ import { ListingGrid, ListingGridSkeleton } from "@/components/listings/listing-
 import { ListingGallery } from "@/components/listings/listing-gallery";
 import { PriceTag } from "@/components/listings/price-tag";
 import { SellerCard } from "@/components/listings/seller-card";
+import { SellerReviews } from "@/components/reviews/seller-reviews";
 import { Button } from "@/components/ui/button";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { CONDITION_HINTS } from "@/lib/constants";
 import { formatBDT, formatDate } from "@/lib/format";
 import { parseListingFilters } from "@/lib/listing-filters";
-import { getListing, searchListings } from "@/lib/public-api";
+import { getListing, getSellerReviews, searchListings } from "@/lib/public-api";
+import { getCurrentUser } from "@/lib/session";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -39,8 +42,24 @@ async function SimilarListings({ category, exclude }: { category: string; exclud
   );
 }
 
+async function Reviews({ sellerId, sellerName }: { sellerId: string; sellerName: string }) {
+  // The rest of the page still works when the reviews cannot load.
+  const first = await getSellerReviews(sellerId).catch(() => null);
+  if (!first) return null;
+  return (
+    <section id="seller-reviews" className="mt-12 max-w-3xl scroll-mt-24">
+      <h2 className="mb-5 text-2xl font-bold break-words">Reviews of {sellerName}</h2>
+      {first.data.length > 0 ? (
+        <SellerReviews sellerId={sellerId} first={first} />
+      ) : (
+        <p className="text-muted-foreground">No reviews yet. Buyers can write one after their item is delivered.</p>
+      )}
+    </section>
+  );
+}
+
 export default async function ListingPage({ params }: Props) {
-  const listing = await getListing((await params).id);
+  const [listing, user] = await Promise.all([params.then(({ id }) => getListing(id)), getCurrentUser()]);
   if (!listing) notFound();
 
   const facts: [string, React.ReactNode][] = [
@@ -86,7 +105,18 @@ export default async function ListingPage({ params }: Props) {
 
         <div className="min-w-0 space-y-6">
           <div>
-            <h1 className="text-3xl font-bold break-words md:text-4xl">{listing.title}</h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="min-w-0 text-3xl font-bold break-words md:text-4xl">{listing.title}</h1>
+              {/* Sellers cannot save their own items. */}
+              {user && user.id === listing.seller?.id ? null : (
+                <WishlistButton
+                  listingId={listing.id}
+                  title={listing.title}
+                  sold={listing.status === "sold"}
+                  className="size-11"
+                />
+              )}
+            </div>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <PriceTag price={listing.price} size="lg" />
               {listing.status === "approved" && !listing.isReserved ? (
@@ -138,6 +168,12 @@ export default async function ListingPage({ params }: Props) {
         <h2 className="mb-3 text-2xl font-bold">Description</h2>
         <p className="leading-relaxed break-words whitespace-pre-line">{listing.description}</p>
       </section>
+
+      {listing.seller ? (
+        <Suspense>
+          <Reviews sellerId={listing.seller.id} sellerName={listing.seller.name} />
+        </Suspense>
+      ) : null}
 
       {listing.category ? (
         <Suspense

@@ -6,11 +6,19 @@ import { ConditionBadge } from "@/components/listings/condition-badge";
 import { PriceTag } from "@/components/listings/price-tag";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { cn } from "@/lib/utils";
 
 const gridClass = { 3: "sm:grid-cols-2 xl:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 
-export function ListingCard({ listing, showFeatured = true }: { listing: ListingCardData; showFeatured?: boolean }) {
+type CardOptions = {
+  showFeatured?: boolean;
+  /** Called after the heart was used, for pages that list the wishlist itself. */
+  onWishlistChange?: () => void;
+};
+
+export function ListingCard({ listing, showFeatured = true, onWishlistChange }: CardOptions & { listing: ListingCardData }) {
+  const sold = listing.status === "sold";
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-lg hover:shadow-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
       <div className="relative aspect-4/3 bg-white sm:aspect-square">
@@ -23,12 +31,21 @@ export function ListingCard({ listing, showFeatured = true }: { listing: Listing
         />
         <div className="absolute left-3 top-3 flex gap-1.5">
           <ConditionBadge condition={listing.condition} />
+          {sold ? <Badge className="border-transparent bg-primary text-primary-foreground">Sold</Badge> : null}
           {listing.isReserved ? <Badge className="border-transparent bg-primary text-primary-foreground">Reserved</Badge> : null}
           {showFeatured && listing.isFeatured ? (
             <Badge className="border-transparent bg-[#f2664f] text-primary">Featured</Badge>
           ) : null}
         </div>
         <PriceTag price={listing.price} className="absolute bottom-3 left-3" />
+        {/* Above the link that covers the card. */}
+        <WishlistButton
+          listingId={listing.id}
+          title={listing.title}
+          sold={sold}
+          onChanged={onWishlistChange}
+          className="absolute right-3 bottom-3 z-10"
+        />
       </div>
 
       <div className="flex flex-1 flex-col p-4">
@@ -59,17 +76,13 @@ export function ListingCard({ listing, showFeatured = true }: { listing: Listing
 export function ListingGrid({
   listings,
   columns = 4,
-  showFeatured,
-}: {
-  listings: ListingCardData[];
-  columns?: 3 | 4;
-  showFeatured?: boolean;
-}) {
+  ...options
+}: CardOptions & { listings: ListingCardData[]; columns?: 3 | 4 }) {
   return (
     <ul className={cn("grid gap-5", gridClass[columns])}>
       {listings.map((listing) => (
         <li key={listing.id}>
-          <ListingCard listing={listing} showFeatured={showFeatured} />
+          <ListingCard listing={listing} {...options} />
         </li>
       ))}
     </ul>
