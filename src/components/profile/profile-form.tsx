@@ -129,7 +129,8 @@ function ProfileFields({ profile }: { profile: Profile }) {
           {message("address")}
         </div>
         <p className="text-sm text-muted-foreground">
-          Your number and address are not shown on the marketplace. We fill them in for you at checkout.
+          Your number and address are not shown on the marketplace.
+          {profile.role === "admin" ? null : " We fill them in for you at checkout."}
         </p>
       </section>
 

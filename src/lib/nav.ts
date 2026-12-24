@@ -56,5 +56,6 @@ export const dashboardNav: Record<Role, NavItem[]> = {
     { label: "Orders", href: "/dashboard/admin/orders", icon: ShoppingCart },
     { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
     { label: "Reviews", href: "/dashboard/admin/reviews", icon: Star },
+    { label: "Profile", href: "/dashboard/admin/profile", icon: CircleUser },
   ],
 };

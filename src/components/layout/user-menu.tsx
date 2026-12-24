@@ -32,8 +32,8 @@ export function UserMenu({ user }: { user: MenuUser }) {
   }
   if (user.role === "user") links.push({ label: "My Orders", href: "/dashboard/user/orders" });
   if (user.role === "seller") links.push({ label: "My Orders", href: "/dashboard/seller/purchases" });
-  if (user.role === "user") links.push({ label: "Profile Settings", href: "/dashboard/user/profile" });
-  if (user.role === "seller") links.push({ label: "Profile Settings", href: "/dashboard/seller/profile" });
+  if (user.role === "admin") links.push({ label: "Manage Orders", href: "/dashboard/admin/orders" });
+  links.push({ label: "Profile Settings", href: `${dashboardPathFor(user.role)}/profile` });
 
   async function handleLogout() {
     await signOut();
