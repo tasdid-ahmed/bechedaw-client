@@ -59,7 +59,7 @@ export function SellerApplicationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+    <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div className="space-y-2">
         <Label htmlFor="businessName">Business name</Label>
         <Input id="businessName" placeholder="e.g. Rahim's Second-Hand Store" {...register("businessName")} />

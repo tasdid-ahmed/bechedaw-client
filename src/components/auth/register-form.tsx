@@ -158,7 +158,8 @@ export function RegisterForm() {
       <h1 className="text-3xl font-bold">Create your account</h1>
       <p className="mt-2 text-muted-foreground">Join the community marketplace in a minute.</p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
+      {/* method="post": a submit before hydration must never put the password in the URL. */}
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
         <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
           {roleOptions.map(({ value, label, hint, icon: Icon }) => (
             <button

@@ -58,7 +58,8 @@ export function LoginForm() {
       <h1 className="text-3xl font-bold">Welcome back</h1>
       <p className="mt-2 text-muted-foreground">Log in to manage your listings, orders and account.</p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
+      {/* method="post": a submit before hydration must never put the password in the URL. */}
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" {...register("email")} />
