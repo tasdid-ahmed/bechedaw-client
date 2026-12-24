@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Store } from "lucide-react";
+import Link from "next/link";
+import { Package, Search, Store } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -120,10 +121,17 @@ export function SellerAccountsTab() {
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(seller.createdAt)}</TableCell>
-                  <TableCell className="text-right">
-                    <Button size="sm" variant="outline" onClick={() => setTarget(seller)}>
-                      {seller.isBanned ? "Unban" : "Ban"}
-                    </Button>
+                  <TableCell>
+                    <div className="flex justify-end gap-2">
+                      <Button asChild size="sm" variant="ghost">
+                        <Link href={`/dashboard/admin/listings?seller=${seller.id}`}>
+                          <Package className="size-4" /> Listings
+                        </Link>
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => setTarget(seller)}>
+                        {seller.isBanned ? "Unban" : "Ban"}
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
