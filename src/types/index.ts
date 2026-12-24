@@ -232,3 +232,12 @@ export type AdminAnalytics = {
   categories: { id: string; name?: string; listings: number }[];
   topSellers: { id: string; name: string; listings: number; orders: number; revenue: number }[];
 };
+
+/** One answer of the shopping assistant. The listings and categories are always real ones from the database. */
+export type AssistantReply = {
+  reply: string;
+  listings: ListingCardData[];
+  categories: { name: string; slug: string }[];
+  /** What it looked for, with the names the Browse page uses. Null when no search was needed. */
+  search: { query: Record<string, string | number>; total: number } | null;
+};
