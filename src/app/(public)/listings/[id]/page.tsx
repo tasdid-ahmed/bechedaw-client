@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ShieldCheck } from "lucide-react";
 import { ConditionBadge } from "@/components/listings/condition-badge";
 import { ListingGrid, ListingGridSkeleton } from "@/components/listings/listing-card";
 import { ListingGallery } from "@/components/listings/listing-gallery";
 import { PriceTag } from "@/components/listings/price-tag";
 import { SellerCard } from "@/components/listings/seller-card";
+import { Button } from "@/components/ui/button";
 import { CONDITION_HINTS } from "@/lib/constants";
 import { formatBDT, formatDate } from "@/lib/format";
 import { parseListingFilters } from "@/lib/listing-filters";
@@ -85,12 +87,33 @@ export default async function ListingPage({ params }: Props) {
         <div className="min-w-0 space-y-6">
           <div>
             <h1 className="text-3xl font-bold break-words md:text-4xl">{listing.title}</h1>
-            <PriceTag price={listing.price} size="lg" className="mt-5" />
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <PriceTag price={listing.price} size="lg" />
+              {listing.status === "approved" && !listing.isReserved ? (
+                <Button asChild size="lg" className="h-12 flex-1 text-base sm:max-w-60">
+                  <Link href={`/checkout/${listing.id}`} prefetch={false}>
+                    Buy now
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
             {listing.status === "sold" ? (
               <p className="mt-5 rounded-xl border bg-card px-4 py-3 text-sm">
                 <span className="font-semibold">This item is sold.</span> Similar listings are further down the page.
               </p>
-            ) : null}
+            ) : listing.isReserved ? (
+              <p className="mt-5 rounded-xl border bg-card px-4 py-3 text-sm">
+                <span className="font-semibold">Reserved for now.</span> A buyer is paying for this item. If they do not
+                finish, it is for sale again within 30 minutes. Is that you?{" "}
+                <Link href={`/checkout/${listing.id}`} prefetch={false} className="font-medium underline underline-offset-4 hover:text-ring">
+                  Continue your order
+                </Link>
+              </p>
+            ) : (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                <ShieldCheck className="size-4 shrink-0 text-ring" /> Secure card payment with Stripe
+              </p>
+            )}
           </div>
 
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">

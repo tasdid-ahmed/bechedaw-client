@@ -23,6 +23,7 @@ export function ListingCard({ listing, showFeatured = true }: { listing: Listing
         />
         <div className="absolute left-3 top-3 flex gap-1.5">
           <ConditionBadge condition={listing.condition} />
+          {listing.isReserved ? <Badge className="border-transparent bg-primary text-primary-foreground">Reserved</Badge> : null}
           {showFeatured && listing.isFeatured ? (
             <Badge className="border-transparent bg-[#f2664f] text-primary">Featured</Badge>
           ) : null}

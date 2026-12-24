@@ -135,12 +135,13 @@ export function MyListingsPanel() {
                   <TableCell className="whitespace-nowrap font-medium">{formatBDT(listing.price)}</TableCell>
                   <TableCell>
                     <StatusBadge status={listing.status} />
+                    {listing.isReserved ? <p className="mt-1 text-xs text-muted-foreground">Reserved by a buyer</p> : null}
                   </TableCell>
                   <TableCell>{listing.views}</TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(listing.createdAt)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      {listing.status !== "sold" ? (
+                      {listing.status !== "sold" && !listing.isReserved ? (
                         <Button asChild size="sm" variant="outline">
                           <Link href={`/dashboard/seller/listings/${listing.id}/edit`}>
                             <Pencil className="size-4" /> Edit

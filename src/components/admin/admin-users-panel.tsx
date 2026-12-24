@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Eye, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatBDT, formatDate } from "@/lib/format";
+import { orderNumber } from "@/lib/orders";
 import { buildQuery } from "@/lib/query";
 import { useApiQuery } from "@/hooks/use-api-query";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -69,7 +71,7 @@ function DetailsDialog({ userId, onClose }: { userId: string; onClose: () => voi
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{user?.name ?? "User details"}</DialogTitle>
           <DialogDescription>Profile information and order history.</DialogDescription>
@@ -77,7 +79,7 @@ function DetailsDialog({ userId, onClose }: { userId: string; onClose: () => voi
         {loading && !user ? (
           <Skeleton className="h-40 rounded-lg" />
         ) : user ? (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex items-center gap-3">
               <UserAvatar name={user.name} image={user.image} className="size-14" />
               <div>
@@ -93,9 +95,28 @@ function DetailsDialog({ userId, onClose }: { userId: string; onClose: () => voi
                 </div>
               ))}
             </dl>
-            <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
-              Orders placed by this user will appear here once ordering is live.
-            </p>
+            <div>
+              <p className="mb-2 text-sm font-semibold">Latest orders</p>
+              {user.recentOrders?.length ? (
+                <ul className="divide-y rounded-lg border text-sm">
+                  {user.recentOrders.map((order) => (
+                    <li key={order.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                      <div className="min-w-0">
+                        <Link href={`/dashboard/admin/orders/${order.id}`} className="block truncate font-medium hover:underline">
+                          {order.listingSnapshot.title}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          {order.as === "buyer" ? "Bought" : "Sold"} for {formatBDT(order.amount)}, {orderNumber(order.id)}
+                        </p>
+                      </div>
+                      <StatusBadge status={order.status} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">No orders yet.</p>
+              )}
+            </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Could not load this user.</p>
