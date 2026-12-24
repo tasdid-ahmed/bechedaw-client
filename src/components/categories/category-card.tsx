@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Category } from "@/types";
+import { ListingThumb } from "@/components/listings/listing-thumb";
 
 const icons: Record<string, LucideIcon> = {
   electronics: Laptop,
@@ -33,9 +34,13 @@ export function CategoryCard({ category }: { category: Category }) {
       href={`/categories/${category.slug}`}
       className="group flex h-full items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
     >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-ring transition-colors group-hover:bg-white/10 group-hover:text-accent">
-        <Icon className="size-6" />
-      </span>
+      {category.image ? (
+        <ListingThumb src={category.image} />
+      ) : (
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-ring transition-colors group-hover:bg-white/10 group-hover:text-accent">
+          <Icon className="size-6" />
+        </span>
+      )}
       <span className="min-w-0">
         <span className="block truncate font-heading font-semibold">{category.name}</span>
         <span className="block text-sm text-muted-foreground transition-colors group-hover:text-white/70">

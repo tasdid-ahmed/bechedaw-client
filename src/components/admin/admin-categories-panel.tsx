@@ -93,16 +93,18 @@ export function AdminCategoriesPanel() {
                       <Button size="sm" variant="outline" onClick={() => setForm({ category })}>
                         <Pencil className="size-4" /> Edit
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-destructive hover:text-destructive"
-                        disabled={category.listingCount > 0}
-                        title={category.listingCount > 0 ? "Categories with listings cannot be deleted. Deactivate it instead." : undefined}
-                        onClick={() => setDeleting(category)}
-                      >
-                        <Trash2 className="size-4" /> Delete
-                      </Button>
+                      {/* The hint sits around the button, because a disabled button does not react to the pointer. */}
+                      <span title={category.listingCount > 0 ? "Categories with listings cannot be deleted. Deactivate it instead." : undefined}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-destructive hover:text-destructive"
+                          disabled={category.listingCount > 0}
+                          onClick={() => setDeleting(category)}
+                        >
+                          <Trash2 className="size-4" /> Delete
+                        </Button>
+                      </span>
                     </div>
                   </TableCell>
                 </TableRow>

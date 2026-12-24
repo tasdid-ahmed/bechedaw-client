@@ -65,12 +65,12 @@ export default async function ListingPage({ params }: Props) {
   const facts: [string, React.ReactNode][] = [
     [
       "Category",
-      listing.category ? (
+      listing.category?.isActive ? (
         <Link key="category" href={`/categories/${listing.category.slug}`} className="underline underline-offset-4 hover:text-ring">
           {listing.category.name}
         </Link>
       ) : (
-        "Not listed"
+        (listing.category?.name ?? "Not listed")
       ),
     ],
     ["Location", listing.location],
@@ -87,7 +87,7 @@ export default async function ListingPage({ params }: Props) {
               Browse listings
             </Link>
           </li>
-          {listing.category ? (
+          {listing.category?.isActive ? (
             <li className="flex items-center gap-2">
               <span aria-hidden="true">/</span>
               <Link href={`/categories/${listing.category.slug}`} className="hover:text-foreground">
