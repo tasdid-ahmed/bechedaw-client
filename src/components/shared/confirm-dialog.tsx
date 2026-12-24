@@ -11,7 +11,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
@@ -49,7 +48,7 @@ export function ConfirmDialog({
           <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             disabled={loading}
-            className={cn(destructive && "bg-destructive text-white hover:bg-destructive/90")}
+            variant={destructive ? "destructive" : "default"}
             onClick={(event) => {
               event.preventDefault();
               onConfirm();
