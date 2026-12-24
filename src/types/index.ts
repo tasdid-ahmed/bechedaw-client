@@ -200,3 +200,35 @@ export type AdminReview = MyReview & { reviewer: { name: string; image: string |
 
 /** `average` is null while the seller has no reviews. */
 export type SellerReviewList = ApiList<PublicReview> & { meta: { average: number | null } };
+
+
+/** "approved" is shown as "Active". */
+export type ListingTotals = { total: number; approved: number; pending: number; sold: number; rejected: number };
+
+/** The `monthly` lists hold the last six months ("2026-12"), oldest first. */
+export type BuyerAnalytics = {
+  orders: number;
+  spent: number;
+  wishlist: number;
+  reviews: number;
+  monthly: { month: string; orders: number; spent: number }[];
+};
+export type SellerAnalytics = {
+  listings: ListingTotals;
+  orders: number;
+  revenue: number;
+  pendingShipments: number;
+  monthly: { month: string; orders: number; revenue: number }[];
+};
+export type AdminAnalytics = {
+  users: { total: number; buyers: number };
+  sellers: { total: number; approved: number; pending: number };
+  listings: ListingTotals;
+  orders: number;
+  revenue: number;
+  pendingApplications: number;
+  /** `approved` and `rejected` are decisions on seller applications. */
+  monthly: { month: string; listings: number; orders: number; revenue: number; approved: number; rejected: number }[];
+  categories: { id: string; name?: string; listings: number }[];
+  topSellers: { id: string; name: string; listings: number; orders: number; revenue: number }[];
+};

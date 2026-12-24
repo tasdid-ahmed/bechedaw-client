@@ -18,6 +18,7 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-chart-6: var(--chart-6);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -80,11 +81,17 @@
   --sidebar-border: #24344d;
   --sidebar-ring: #c6f432;
 
-  --chart-1: #0f1b2d;
-  --chart-2: #5e8c6a;
-  --chart-3: #f2664f;
-  --chart-4: #7a9a1f;
-  --chart-5: #3f6b52;
+  /* Checked for colour blindness and contrast on white. 1 and 2 are plain series, 3 to 6 are statuses. */
+  --chart-1: #34599f;
+  --chart-2: #7a9a1f;
+  /* active, approved */
+  --chart-3: #1a6b43;
+  /* waiting */
+  --chart-4: #e0a100;
+  /* rejected */
+  --chart-5: #f2664f;
+  /* sold */
+  --chart-6: #8792a2;
 }
 
 .dark {
