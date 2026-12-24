@@ -1,0 +1,132 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ConditionBadge } from "@/components/listings/condition-badge";
+import { ListingGrid, ListingGridSkeleton } from "@/components/listings/listing-card";
+import { ListingGallery } from "@/components/listings/listing-gallery";
+import { PriceTag } from "@/components/listings/price-tag";
+import { SellerCard } from "@/components/listings/seller-card";
+import { CONDITION_HINTS } from "@/lib/constants";
+import { formatBDT, formatDate } from "@/lib/format";
+import { parseListingFilters } from "@/lib/listing-filters";
+import { getListing, searchListings } from "@/lib/public-api";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const listing = await getListing((await params).id);
+  if (!listing) return { title: "Listing not found" };
+  const description = `${formatBDT(listing.price)} in ${listing.location}. ${listing.description}`.slice(0, 155);
+  return {
+    title: listing.title,
+    description,
+    openGraph: { title: listing.title, description, images: listing.images.slice(0, 1) },
+  };
+}
+
+async function SimilarListings({ category, exclude }: { category: string; exclude: string }) {
+  const { data } = await searchListings(parseListingFilters({ category }));
+  const similar = data.filter((listing) => listing.id !== exclude).slice(0, 4);
+  if (similar.length === 0) return null;
+  return (
+    <section className="mt-16">
+      <h2 className="mb-5 text-2xl font-bold">Similar listings</h2>
+      <ListingGrid listings={similar} />
+    </section>
+  );
+}
+
+export default async function ListingPage({ params }: Props) {
+  const listing = await getListing((await params).id);
+  if (!listing) notFound();
+
+  const facts: [string, React.ReactNode][] = [
+    [
+      "Category",
+      listing.category ? (
+        <Link key="category" href={`/categories/${listing.category.slug}`} className="underline underline-offset-4 hover:text-ring">
+          {listing.category.name}
+        </Link>
+      ) : (
+        "Not listed"
+      ),
+    ],
+    ["Location", listing.location],
+    ["Posted", formatDate(listing.createdAt)],
+    ["Views", listing.views.toLocaleString("en-US")],
+  ];
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+        <ol className="flex flex-wrap items-center gap-2">
+          <li>
+            <Link href="/listings" className="hover:text-foreground">
+              Browse listings
+            </Link>
+          </li>
+          {listing.category ? (
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true">/</span>
+              <Link href={`/categories/${listing.category.slug}`} className="hover:text-foreground">
+                {listing.category.name}
+              </Link>
+            </li>
+          ) : null}
+        </ol>
+      </nav>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="min-w-0">
+          <ListingGallery images={listing.images} title={listing.title} />
+        </div>
+
+        <div className="min-w-0 space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold break-words md:text-4xl">{listing.title}</h1>
+            <PriceTag price={listing.price} size="lg" className="mt-5" />
+            {listing.status === "sold" ? (
+              <p className="mt-5 rounded-xl border bg-card px-4 py-3 text-sm">
+                <span className="font-semibold">This item is sold.</span> Similar listings are further down the page.
+              </p>
+            ) : null}
+          </div>
+
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+            <ConditionBadge condition={listing.condition} />
+            <span className="text-muted-foreground">{CONDITION_HINTS[listing.condition]}</span>
+          </p>
+
+          <dl className="divide-y rounded-xl border bg-card text-sm">
+            {facts.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 px-4 py-3">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="min-w-0 text-right font-medium break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {listing.seller ? <SellerCard seller={listing.seller} /> : null}
+        </div>
+      </div>
+
+      <section className="mt-12 max-w-3xl">
+        <h2 className="mb-3 text-2xl font-bold">Description</h2>
+        <p className="leading-relaxed break-words whitespace-pre-line">{listing.description}</p>
+      </section>
+
+      {listing.category ? (
+        <Suspense
+          fallback={
+            <div className="mt-16">
+              <ListingGridSkeleton count={4} />
+            </div>
+          }
+        >
+          <SimilarListings category={listing.category.slug} exclude={listing.id} />
+        </Suspense>
+      ) : null}
+    </div>
+  );
+}
