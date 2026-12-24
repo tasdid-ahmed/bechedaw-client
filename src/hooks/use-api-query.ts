@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
-type Result<T> = { key: string; data: T | null; error: string | null };
+type Result<T> = { path: string; key: string; data: T | null; error: string | null };
 
 /**
  * GET helper for client components. Keeps the previous data visible while a new request loads.
@@ -19,10 +19,12 @@ export function useApiQuery<T>(path: string | null, { auth = true }: { auth?: bo
     let cancelled = false;
     apiFetch<T>(path, { auth })
       .then((data) => {
-        if (!cancelled) setResult({ key, data, error: null });
+        if (!cancelled) setResult({ path, key, data, error: null });
       })
       .catch((error: Error) => {
-        if (!cancelled) setResult((previous) => ({ key, data: previous?.data ?? null, error: error.message }));
+        if (cancelled) return;
+        // Rows of another filter or page must not stand in for the ones that failed to load.
+        setResult((previous) => ({ path, key, data: previous?.path === path ? previous.data : null, error: error.message }));
       });
     return () => {
       cancelled = true;

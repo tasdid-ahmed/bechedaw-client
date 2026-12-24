@@ -9,8 +9,11 @@ export const getInitials = (name: string) =>
 export const formatBDT = (amount: number) =>
   new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(amount);
 
+// A fixed time zone, so the server and every browser print the same day.
+const timeZone = "Asia/Dhaka";
+
 export const formatDate = (value: string | Date) =>
-  new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+  new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone }).format(new Date(value));
 
 /** "2026-12" as "December 2026", or "Dec" when short. */
 export const formatMonth = (month: string, length: "long" | "short" = "long") =>
@@ -19,7 +22,15 @@ export const formatMonth = (month: string, length: "long" | "short" = "long") =>
   );
 
 export const formatDateTime = (value: string | Date) =>
-  new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(value));
+  new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone,
+  }).format(new Date(value));
 
 export const formatTime = (value: string | Date) =>
-  new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(value));
+  new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone }).format(new Date(value));
