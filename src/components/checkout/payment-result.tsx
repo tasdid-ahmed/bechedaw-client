@@ -20,14 +20,17 @@ function Receipt({ order, ordersPath }: { order: OrderDetails; ordersPath: strin
     ["Transaction ID", <span key="id" className="break-all">{order.payment?.transactionId}</span>],
     ["Deliver to", `${order.shippingAddress.fullName}, ${order.shippingAddress.address}, ${order.shippingAddress.city}`],
   ];
+  const justPaid = order.status === "confirmed";
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
       <div className="text-center">
         <CircleCheck className="mx-auto size-14 text-ring" />
-        <h1 className="mt-4 text-3xl font-bold">Payment successful</h1>
-        <p className="mt-2 text-muted-foreground print:hidden">
-          The seller has been told to ship your item. We notify you when it is on its way.
-        </p>
+        <h1 className="mt-4 text-3xl font-bold">{justPaid ? "Payment successful" : "Payment receipt"}</h1>
+        {justPaid ? (
+          <p className="mt-2 text-muted-foreground print:hidden">
+            The seller has been told to ship your item. We notify you when it is on its way.
+          </p>
+        ) : null}
       </div>
 
       <section className="mt-8 rounded-xl border bg-card" aria-label="Receipt">
@@ -50,7 +53,7 @@ function Receipt({ order, ordersPath }: { order: OrderDetails; ordersPath: strin
           <Link href={`${ordersPath}/${order.id}`}>Track this order</Link>
         </Button>
         <Button variant="outline" onClick={() => window.print()}>
-          <Printer className="size-4" /> Print receipt
+          <Printer className="size-4" /> Print or save as PDF
         </Button>
       </div>
     </div>

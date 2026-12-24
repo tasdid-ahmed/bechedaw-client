@@ -60,7 +60,7 @@ function copyFor(order: Order, action: ConfirmedAction): Copy {
             path: `/seller/orders/${order.id}/deliver`,
           }
         : {
-            label: "I received it",
+            label: "Mark as delivered",
             icon: PackageCheck,
             title: "Did you receive your item?",
             text: `Confirm only once you have ${item} and it is as described. A refund is not possible after this.`,

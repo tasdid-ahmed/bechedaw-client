@@ -98,7 +98,7 @@ export function OrderDetails({ id, role }: { id: string; role: Role }) {
               <OrderActions order={order} onChanged={reload} />
               {order.viewer === "buyer" && order.paymentStatus === "paid" ? (
                 <Button asChild size="sm" variant="outline">
-                  <Link href={`/payment/success?order=${order.id}`}>Receipt</Link>
+                  <Link href={`/payment/success?order=${order.id}`}>Download receipt</Link>
                 </Button>
               ) : null}
             </div>
