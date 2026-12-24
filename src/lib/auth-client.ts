@@ -7,3 +7,6 @@ export const authClient = createAuthClient({
 });
 
 export const { signIn, signUp, signOut, useSession } = authClient;
+
+/** Stands in for the answer when a login or sign-up request never reached the server. */
+export const unreachable = { error: { message: "Cannot reach the server. Please check your connection." } };

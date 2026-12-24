@@ -9,7 +9,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Eye, EyeOff, LoaderCircle, ShoppingBag, Store } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { authClient, signUp } from "@/lib/auth-client";
+import { authClient, signUp, unreachable } from "@/lib/auth-client";
 import { PASSWORD_MESSAGE, PASSWORD_REGEX } from "@/lib/constants";
 import { uploadImage, validateImageFile } from "@/lib/upload";
 import { UserAvatar } from "@/components/layout/user-avatar";
@@ -112,7 +112,7 @@ export function RegisterForm() {
       email: values.email.trim(),
       password: values.password,
       role: values.role,
-    });
+    }).catch(() => unreachable);
     if (error) {
       toast.error(error.message ?? "Registration failed. Please try again.");
       return;
@@ -128,6 +128,7 @@ export function RegisterForm() {
       }
     }
 
+    let applied = true;
     if (values.role === "seller" && docFile) {
       try {
         const nidOrDocument = await uploadImage(docFile);
@@ -140,15 +141,18 @@ export function RegisterForm() {
           }),
         });
       } catch {
+        applied = false;
         toast.warning("Account created, but your seller application could not be submitted. Complete it from your dashboard.");
       }
     }
 
-    toast.success(
-      values.role === "seller"
-        ? "Account created. Your seller application is pending admin approval."
-        : "Welcome to Bechedaw.com!",
-    );
+    if (applied) {
+      toast.success(
+        values.role === "seller"
+          ? "Account created. Your seller application is pending admin approval."
+          : "Welcome to Bechedaw.com!",
+      );
+    }
     router.push(values.role === "seller" ? "/dashboard/seller" : "/dashboard/user");
     router.refresh();
   }

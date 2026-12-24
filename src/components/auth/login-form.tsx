@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
-import { signIn } from "@/lib/auth-client";
+import { signIn, unreachable } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,7 +43,7 @@ export function LoginForm() {
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } });
 
   async function onSubmit(values: FormValues) {
-    const { error } = await signIn.email({ email: values.email.trim(), password: values.password });
+    const { error } = await signIn.email({ email: values.email.trim(), password: values.password }).catch(() => unreachable);
     if (error) {
       toast.error(error.message ?? "Invalid email or password");
       return;

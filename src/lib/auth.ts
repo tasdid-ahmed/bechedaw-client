@@ -82,6 +82,10 @@ export const auth = betterAuth({
         if (!PASSWORD_REGEX.test(String(body.password ?? ""))) {
           throw new APIError("BAD_REQUEST", { message: PASSWORD_MESSAGE });
         }
+        const name = String(body.name ?? "").trim();
+        if (name.length < 2 || name.length > 60) {
+          throw new APIError("BAD_REQUEST", { message: "Name must be between 2 and 60 characters" });
+        }
         if (!SIGNUP_ROLES.includes(body.role as (typeof SIGNUP_ROLES)[number])) {
           throw new APIError("BAD_REQUEST", { message: "Please choose whether you want to buy or sell" });
         }
