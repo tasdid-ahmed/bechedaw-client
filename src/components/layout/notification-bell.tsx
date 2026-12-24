@@ -32,6 +32,8 @@ export function NotificationBell() {
       reload();
     }
     if (item.link) router.push(item.link);
+    // The event may have changed this user's role or seller status, which the shared layout still shows.
+    router.refresh();
   }
 
   async function markAllRead() {

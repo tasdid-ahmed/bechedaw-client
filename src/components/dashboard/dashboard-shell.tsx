@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LogOut, Menu } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import type { Role, SellerStatus } from "@/lib/constants";
@@ -27,7 +27,18 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
   const approved = user.role !== "seller" || user.sellerStatus === "approved";
   const items = dashboardNav[user.role].filter((item) => !item.approvedOnly || approved);
   const base = `/dashboard/${user.role}`;
-  const isActive = (href: string) => (href === base ? pathname === href : pathname.startsWith(href));
+  // Longest match wins, so "Create Listing" does not also highlight "My Listings".
+  const activeHref = items
+    .map((item) => item.href)
+    .filter((href) => pathname === href || (href !== base && pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
+
+  // Layouts are not re-rendered on client navigation. Being on another role's pages means the role
+  // changed on the server (e.g. a buyer was approved as a seller), so reload the user and the sidebar.
+  const roleChanged = pathname.startsWith("/dashboard/") && !pathname.startsWith(base);
+  useEffect(() => {
+    if (roleChanged) router.refresh();
+  }, [roleChanged, router]);
 
   async function handleLogout() {
     await signOut();
@@ -39,7 +50,7 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
     <nav className="flex flex-col gap-1 px-3" aria-label="Dashboard">
       {items.map((item) => {
         const Icon = item.icon;
-        const active = isActive(item.href);
+        const active = item.href === activeHref;
         return (
           <Link
             key={item.href}
@@ -100,7 +111,6 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
-      
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="size-5" />
           </Button>
@@ -108,7 +118,7 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
             <Link href="/">View site</Link>
           </Button>
           <div className="ml-auto flex items-center gap-3">
-             <NotificationBell />
+            <NotificationBell />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold leading-tight">{user.name}</p>
               <p className="text-xs text-muted-foreground">{user.email}</p>
