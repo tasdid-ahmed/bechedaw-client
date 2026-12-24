@@ -91,7 +91,7 @@ export function Footer() {
           <NewsletterForm />
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-white/60">
+      <div className="border-t border-white/10 px-4 py-5 text-xs text-white/60 sm:text-center">
         &copy; {new Date().getFullYear()} Bechedaw.com. All rights reserved.
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { Assistant } from "@/components/ai/assistant";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
@@ -17,6 +18,7 @@ export default async function PublicLayout({ children }: { children: React.React
       </WishlistProvider>
       <div className="contents print:hidden">
         <Footer />
+        <Assistant />
       </div>
     </div>
   );
