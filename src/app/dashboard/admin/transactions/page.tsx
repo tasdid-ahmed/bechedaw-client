@@ -1,3 +1,4 @@
+import { RevenueTotal } from "@/components/admin/revenue-total";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PaymentsPanel } from "@/components/orders/payments-panel";
 import { requireRole } from "@/lib/session";
@@ -9,6 +10,7 @@ export default async function AdminTransactionsPage() {
   return (
     <>
       <PageHeader title="Transactions" description="Every card payment on the marketplace." />
+      <RevenueTotal />
       <PaymentsPanel view="admin" detailsPath="/dashboard/admin/orders" />
     </>
   );

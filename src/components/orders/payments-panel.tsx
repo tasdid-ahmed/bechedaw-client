@@ -49,6 +49,7 @@ export function PaymentsPanel({ view, detailsPath }: { view: OrderViewer; detail
   );
   const rows = data?.data ?? [];
   const filtered = q !== "" || status !== "";
+  const people: ("buyer" | "seller")[] = view === "admin" ? ["buyer", "seller"] : [];
 
   return (
     <div>
@@ -101,8 +102,13 @@ export function PaymentsPanel({ view, detailsPath }: { view: OrderViewer; detail
               <TableRow>
                 <TableHead>Transaction</TableHead>
                 <TableHead>Order</TableHead>
-                {view === "admin" ? <TableHead>Buyer</TableHead> : null}
+                {people.map((person) => (
+                  <TableHead key={person} className="capitalize">
+                    {person}
+                  </TableHead>
+                ))}
                 <TableHead>Amount</TableHead>
+                <TableHead>Method</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
               </TableRow>
@@ -110,8 +116,8 @@ export function PaymentsPanel({ view, detailsPath }: { view: OrderViewer; detail
             <TableBody>
               {rows.map((payment) => (
                 <TableRow key={payment.id}>
-                  <TableCell className="min-w-44 max-w-56 text-xs break-all whitespace-normal">{payment.transactionId}</TableCell>
-                  <TableCell className="min-w-44 max-w-64 whitespace-normal">
+                  <TableCell className="min-w-32 max-w-44 text-xs break-all whitespace-normal">{payment.transactionId}</TableCell>
+                  <TableCell className="min-w-36 max-w-64 whitespace-normal">
                     <p className="line-clamp-1 font-medium">{payment.listingTitle}</p>
                     <Link
                       href={`${detailsPath}/${payment.orderId}`}
@@ -120,17 +126,18 @@ export function PaymentsPanel({ view, detailsPath }: { view: OrderViewer; detail
                       {orderNumber(payment.orderId)}
                     </Link>
                   </TableCell>
-                  {view === "admin" ? (
-                    <TableCell className="max-w-48">
-                      <p className="truncate font-medium">{payment.buyer?.name ?? "Deleted user"}</p>
-                      <p className="truncate text-xs text-muted-foreground">{payment.buyer?.email}</p>
+                  {people.map((person) => (
+                    <TableCell key={person} className="max-w-40">
+                      <p className="truncate font-medium">{payment[person]?.name ?? "Deleted user"}</p>
+                      <p className="truncate text-xs text-muted-foreground">{payment[person]?.email}</p>
                     </TableCell>
-                  ) : null}
+                  ))}
                   <TableCell className="whitespace-nowrap font-medium">{formatBDT(payment.amount)}</TableCell>
+                  <TableCell className="capitalize">{payment.method}</TableCell>
                   <TableCell>
                     <StatusBadge status={payment.status} />
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{formatDateTime(payment.paidAt ?? payment.createdAt)}</TableCell>
+                  <TableCell className="min-w-24 whitespace-normal">{formatDateTime(payment.paidAt ?? payment.createdAt)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

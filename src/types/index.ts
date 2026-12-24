@@ -122,7 +122,7 @@ export type ListingDetails = {
   isReserved: boolean;
   views: number;
   createdAt: string;
-  category: { id: string; name: string; slug: string } | null;
+  category: { id: string; name: string; slug: string; isActive: boolean } | null;
   seller: {
     id: string;
     name: string;
@@ -184,7 +184,9 @@ export type PaymentRow = {
   createdAt: string;
   paidAt?: string;
   listingTitle?: string;
+  /** Only in the admin's list. */
   buyer?: { id: string; name: string; email: string };
+  seller?: { id: string; name: string; email: string };
 };
 
 type ReviewBase = {
